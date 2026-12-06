@@ -1693,3 +1693,174 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 })();
+/* AI_SPEED_FIX_V4 */
+(function () {
+  const badModels = new Set();
+  let fastModel = sessionStorage.getItem("devaa_fast_gemini_model") || "";
+  let bgModels = [];
+
+  async function fetchWithTimeout(url, options, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { ...options, signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Background mein silent live model list load karna (chat ko kabhi block nahi karega)
+  async function warmLiveModels() {
+    try {
+      const ai = state && state.ai;
+      if (!ai || ai.provider !== "gemini" || !ai.apiKey) return;
+      const res = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(ai.apiKey.trim())}&pageSize=50`,
+        {},
+        3500
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      const blocked = /embedding|imagen|veo|aqa|tts|audio|live|realtime|image|robotics|computer-use|deep-research|transcribe|lyria|banana|moderation|thinking/i;
+      bgModels = (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map((m) => String(m.name || "").replace(/^models\//, ""))
+        .filter((id) => /^gemini-/i.test(id) && !blocked.test(id) && /flash|lite/i.test(id));
+    } catch (_) {}
+  }
+  setTimeout(warmLiveModels, 2000);
+
+  function fastStudioReply(messages) {
+    const q = String((messages && messages[messages.length - 1]?.text) || "").toLowerCase();
+    const p = (state && state.profile) || {};
+    const waNum = cleanPhone(p.phone);
+    const waUrl = `https://wa.me/${waNum}`;
+
+    if (/price|pricing|rate|cost|kitna|paisa|rupee|charge|package|plan|budget/i.test(q)) {
+      if (state.sections && state.sections.pricing === false) {
+        return `Video length aur style ke hisab se custom quote milta hai. Direct price ke liye ${p.name} ko WhatsApp karein: ${waUrl}`;
+      }
+      const list = (state.pricing || []).map((pl) => `• **${pl.name}**: ${pl.price} ${pl.unit}`).join("\n");
+      return `${p.name} ke editing packages:\n${list}\n\nBook karne ke liye WhatsApp karein: ${waUrl}`;
+    }
+    if (/avail|slot|free|kab|delivery|time|urgent|project/i.test(q)) {
+      return `Haan! Current status: **${state.statusText}**.\nApni footage details ya link bhejne ke liye seedha WhatsApp karein: ${waUrl}`;
+    }
+    if (/service|edit|kya karte|reel|youtube|color|vfx|work|portfolio|sample/i.test(q)) {
+      const top = (state.projects || []).slice(0, 3).map((pr) => `• ${pr.title} (${pr.tag})`).join("\n");
+      return `${p.name} Reels/Shorts, YouTube long-form edits, DaVinci Color Grading aur After Effects VFX karte hain.\n\nTop work:\n${top}\n\nDiscuss on WhatsApp: ${waUrl}`;
+    }
+    if (/contact|number|phone|whatsapp|email|book|call|hire|baat/i.test(q)) {
+      return `**${p.name}** se direct connect karein:\n• Phone/WhatsApp: +91 ${p.phone}\n• Direct Chat: ${waUrl}\n• Email: ${p.email}`;
+    }
+    if (/review|feedback|client|rating/i.test(q)) {
+      const r = (state.reviews || [])[0];
+      return r
+        ? `Clients ka feedback 5/5 hai! ${r.author} (${r.role}): "${r.text}"`
+        : `${p.name} ko creators aur brands ki taraf se 5-star ratings mili hain. Connect karein: ${waUrl}`;
+    }
+    return `Namaste! Main **${p.name}** ka Studio Assistant hoon (${state.statusText}). Hum Reels, YouTube edits, Color Grading aur VFX karte hain. Direct booking ke liye WhatsApp karein: ${waUrl}`;
+  }
+
+  async function quickGemini(apiKey, modelId, systemPrompt, messages, timeoutMs) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const contents = messages.slice(-8).map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.text }]
+    }));
+    const res = await fetchWithTimeout(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 320 }
+      })
+    }, timeoutMs);
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    const reply = data?.candidates?.[0]?.content?.parts?.map((pt) => pt.text).join("") || "";
+    if (!reply) throw new Error("Empty reply");
+    return reply.trim();
+  }
+
+  window.callAiProvider = callAiProvider = async function (config, messages) {
+    const provider = (config && config.provider) || "gemini";
+    const apiKey = String((config && config.apiKey) || "").trim();
+    const chosen = String((config && config.model) || "auto").trim();
+    const isTest = Array.isArray(messages) && messages.length === 1 && /Say 'Connected!'/i.test(messages[0].text || "");
+    const systemPrompt = buildAiSystemPrompt();
+
+    if (!apiKey) throw new Error("API Key missing.");
+
+    if (provider === "gemini") {
+      // Fastest low-traffic models first
+      const pool = [];
+      if (fastModel && !badModels.has(fastModel)) pool.push(fastModel);
+      if (chosen && chosen !== "auto" && !badModels.has(chosen) && !pool.includes(chosen)) pool.push(chosen);
+      ["gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.0-flash", "gemini-2.5-flash", ...bgModels].forEach((m) => {
+        if (m && !badModels.has(m) && !pool.includes(m)) pool.push(m);
+      });
+
+      const maxTries = isTest ? 3 : 2;
+      const perTryTimeout = isTest ? 5000 : 3500;
+      const tryList = pool.slice(0, maxTries);
+      let lastErr = null;
+
+      for (let i = 0; i < tryList.length; i++) {
+        const modelId = tryList[i];
+        try {
+          const reply = await quickGemini(apiKey, modelId, systemPrompt, messages, perTryTimeout);
+          fastModel = modelId;
+          sessionStorage.setItem("devaa_fast_gemini_model", modelId);
+          return isTest ? `${reply} [Fast: ${modelId}]` : reply;
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err?.message || err);
+          if (/api key not valid|api_key_invalid|permission_denied|401|403/i.test(msg)) {
+            throw err;
+          }
+          // Slow ya dead model ko skip list mein daal do taaki agli baar delay na ho
+          badModels.add(modelId);
+        }
+      }
+
+      if (isTest) throw lastErr || new Error("Google server abhi slow hai — Groq free key try karein (super fast).");
+      return fastStudioReply(messages);
+    }
+
+    // Groq / OpenRouter with strict 4.5s timeout
+    const endpoint = provider === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://openrouter.ai/api/v1/chat/completions";
+    const fallbackModel = provider === "groq" ? "llama-3.3-70b-versatile" : "google/gemini-2.0-flash-exp:free";
+    const model = (!chosen || chosen === "auto") ? fallbackModel : chosen;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` };
+    if (provider === "openrouter") {
+      headers["HTTP-Referer"] = window.location.origin;
+      headers["X-Title"] = `${state.profile.name} Portfolio AI`;
+    }
+
+    try {
+      const res = await fetchWithTimeout(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model,
+          temperature: 0.7,
+          max_tokens: 320,
+          messages: [{ role: "system", content: systemPrompt }, ...messages.slice(-8).map((m) => ({ role: m.role, content: m.text }))]
+        })
+      }, isTest ? 6000 : 4500);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const reply = data?.choices?.[0]?.message?.content || "";
+      if (!reply) throw new Error("Empty reply");
+      return reply.trim();
+    } catch (err) {
+      if (isTest) throw err;
+      return fastStudioReply(messages);
+    }
+  };
+})();
