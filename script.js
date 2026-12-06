@@ -721,7 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const reply = await callAiProvider(state.ai, aiHistory);
-      aiHistory.push({ role: "assistant", text: reply });
+      aiHistory.push({ role: "assistant", text: reply }); if (window.devaaSpeak) window.devaaSpeak(reply);
     } catch (err) {
       const waNum = cleanPhone(state.profile.phone);
       aiHistory.push({
@@ -1230,3 +1230,77 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadSiteData();
 });
+/* AI_VOICE_PATCH_V1 */
+(function () {
+  let voiceOn = localStorage.getItem("devaa_ai_voice") !== "off";
+
+  window.devaaStopVoice = function () {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
+
+  function unlockMobileSpeech() {
+    if (!voiceOn || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const silent = new SpeechSynthesisUtterance("");
+      silent.volume = 0;
+      window.speechSynthesis.speak(silent);
+    } catch (_) {}
+  }
+
+  window.devaaSpeak = function (rawText) {
+    if (!voiceOn || !("speechSynthesis" in window) || !rawText) return;
+    const clean = String(rawText)
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/[*_`#>-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return;
+
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    const isHindi = /[\u0900-\u097F]/.test(clean);
+    u.lang = isHindi ? "hi-IN" : "en-IN";
+    u.rate = 1.02;
+
+    const voices = window.speechSynthesis.getVoices();
+    const pick = isHindi
+      ? voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("hi"))
+      : (voices.find((v) => v.lang && v.lang.toLowerCase() === "en-in") ||
+         voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en")));
+    if (pick) u.voice = pick;
+
+    window.speechSynthesis.speak(u);
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("aiVoiceBtn");
+    if (!btn) return;
+    const lbl = btn.querySelector(".v-lbl");
+
+    const syncBtn = () => {
+      if (lbl) lbl.textContent = voiceOn ? "ON" : "OFF";
+      btn.classList.toggle("ai-voice-on", voiceOn);
+      btn.classList.toggle("ai-voice-off", !voiceOn);
+    };
+    syncBtn();
+
+    btn.addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      localStorage.setItem("devaa_ai_voice", voiceOn ? "on" : "off");
+      if (!voiceOn) window.devaaStopVoice();
+      syncBtn();
+    });
+
+    ["aiCloseBtn", "aiClearBtn"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", window.devaaStopVoice);
+    });
+    const form = document.getElementById("aiChatForm");
+    if (form) form.addEventListener("submit", unlockMobileSpeech);
+    const chips = document.getElementById("aiQuickChips");
+    if (chips) chips.addEventListener("click", (e) => { if (e.target.closest(".ai-chip")) unlockMobileSpeech(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") window.devaaStopVoice(); });
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+  });
+})();
