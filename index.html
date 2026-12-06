@@ -33,7 +33,6 @@
   <!-- Navbar -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
-      <!-- Secret Trigger: 5 rapid taps/clicks opens Hidden Admin -->
       <a href="#hero" class="brand" id="secretLogo">
         <span class="brand-mark"></span>
         <span class="brand-text" id="navBrandText">DEVAA<span class="accent">.</span></span>
@@ -60,7 +59,6 @@
     </div>
   </header>
 
-  <!-- Mobile Nav Backdrop -->
   <div class="nav-backdrop" id="navBackdrop"></div>
 
   <!-- Hero Section -->
@@ -187,7 +185,6 @@
           <button class="filter-btn" data-filter="vfx" type="button">VFX &amp; Motion</button>
         </div>
       </div>
-
       <div class="work-grid" id="workGrid"></div>
     </div>
   </section>
@@ -411,10 +408,57 @@
     </div>
   </footer>
 
-  <!-- Floating WhatsApp Quick Button -->
-  <a href="#" id="floatingWa" class="floating-wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" data-section="floatingWa">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.85 9.85 0 0 1-1.52-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
-  </a>
+  <!-- Floating Action Buttons Stack (AI Assistant + WhatsApp) -->
+  <div class="fab-stack">
+    <!-- AI Launcher: Automatically activates once Owner adds API Key in Hidden Admin -->
+    <button type="button" id="aiLauncherBtn" class="floating-ai section-hidden" aria-label="Chat with AI Assistant">
+      <span class="ai-spark-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z"/></svg>
+      </span>
+      <span class="ai-fab-label" id="aiFabLabel">Ask AI</span>
+    </button>
+
+    <a href="#" id="floatingWa" class="floating-wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" data-section="floatingWa">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.85 9.85 0 0 1-1.52-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+    </a>
+  </div>
+
+  <!-- =========================================================
+       LIVE AI ASSISTANT CHAT DRAWER
+       ========================================================= -->
+  <div class="ai-chat-window" id="aiChatWindow" aria-hidden="true">
+    <div class="ai-chat-header">
+      <div class="ai-head-left">
+        <div class="ai-avatar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z"/></svg>
+        </div>
+        <div>
+          <strong id="aiBotTitle">Devaa AI</strong>
+          <span class="ai-online-tag"><span class="ai-dot"></span>Studio Assistant &bull; Live</span>
+        </div>
+      </div>
+      <div class="ai-head-actions">
+        <button type="button" class="ai-icon-btn" id="aiClearBtn" title="Clear Chat">Clear</button>
+        <button type="button" class="ai-icon-btn" id="aiCloseBtn" aria-label="Close AI Chat">&times;</button>
+      </div>
+    </div>
+
+    <div class="ai-messages" id="aiMessages"></div>
+
+    <div class="ai-quick-chips" id="aiQuickChips">
+      <button type="button" class="ai-chip" data-q="Editing packages aur pricing kya hai?">Pricing?</button>
+      <button type="button" class="ai-chip" data-q="Kaunse type ke video edits karte ho?">Services?</button>
+      <button type="button" class="ai-chip" data-q="Abhi naye project ke liye available ho kya?">Available?</button>
+      <button type="button" class="ai-chip" data-q="Contact number aur booking process batao.">Book Edit</button>
+    </div>
+
+    <form class="ai-input-bar" id="aiChatForm">
+      <input type="text" id="aiUserInput" placeholder="Pricing, edits ya booking ke baare mein poochiye..." autocomplete="off" />
+      <button type="submit" class="ai-send-btn" id="aiSendBtn" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+      </button>
+    </form>
+  </div>
 
   <!-- Cinema Video Preview Modal -->
   <div class="modal-backdrop" id="cinemaModal" aria-hidden="true">
@@ -442,9 +486,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       HIDDEN ADMIN GATE (PIN LOCK) — INVISIBLE TO NORMAL USERS
-       ========================================================= -->
+  <!-- HIDDEN ADMIN GATE (PIN LOCK) -->
   <div class="modal-backdrop" id="pinModal" aria-hidden="true">
     <div class="pin-box">
       <button class="modal-close" id="closePinBtn" type="button">&times;</button>
@@ -452,15 +494,13 @@
       <h3>Enter Owner PIN</h3>
       <p class="muted-sm">Only authorized owner can edit live site settings.</p>
       <form id="pinForm">
-        <input type="password" id="pinInput" inputmode="numeric" maxlength="10" placeholder="Enter PIN (Default: 2026)" autocomplete="off" required />
+        <input type="password" id="pinInput" inputmode="numeric" maxlength="10" placeholder="Enter PIN" autocomplete="off" required />
         <button type="submit" class="btn btn-primary full-w">Unlock Studio</button>
       </form>
     </div>
   </div>
 
-  <!-- =========================================================
-       HIDDEN ADMIN CMS STUDIO — FULL CONTROL PANEL FOR DEVAA
-       ========================================================= -->
+  <!-- HIDDEN ADMIN CMS STUDIO -->
   <div class="admin-overlay" id="adminOverlay" aria-hidden="true">
     <div class="admin-shell">
       <div class="admin-topbar">
@@ -480,6 +520,7 @@
         <button class="admin-tab" data-tab="tabProjects" type="button">Projects</button>
         <button class="admin-tab" data-tab="tabPricing" type="button">Pricing</button>
         <button class="admin-tab" data-tab="tabReviews" type="button">Reviews</button>
+        <button class="admin-tab" data-tab="tabAI" type="button">AI Assistant</button>
         <button class="admin-tab" data-tab="tabCloud" type="button">Live Cloud Sync</button>
       </div>
 
@@ -544,7 +585,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: PROJECTS MANAGER -->
+        <!-- TAB 3: PROJECTS -->
         <div class="admin-panel" id="tabProjects">
           <div class="panel-head-row">
             <h4>Portfolio Videos</h4>
@@ -553,7 +594,7 @@
           <div id="admProjectsList" class="adm-card-stack"></div>
         </div>
 
-        <!-- TAB 4: PRICING MANAGER -->
+        <!-- TAB 4: PRICING -->
         <div class="admin-panel" id="tabPricing">
           <div class="panel-head-row">
             <h4>Pricing Plans (Edit Prices Anytime)</h4>
@@ -562,7 +603,7 @@
           <div id="admPricingList" class="adm-card-stack"></div>
         </div>
 
-        <!-- TAB 5: REVIEWS MANAGER -->
+        <!-- TAB 5: REVIEWS -->
         <div class="admin-panel" id="tabReviews">
           <div class="panel-head-row">
             <h4>Client Testimonials</h4>
@@ -571,15 +612,73 @@
           <div id="admReviewsList" class="adm-card-stack"></div>
         </div>
 
-        <!-- TAB 6: LIVE CLOUD SYNC & BACKUP -->
+        <!-- TAB 6: AI ASSISTANT CONTROL -->
+        <div class="admin-panel" id="tabAI">
+          <div class="panel-head-row">
+            <h4>Live AI Studio Assistant (Auto-Trained on Your Portfolio)</h4>
+            <span class="badge-live" id="aiAdminStatusBadge">INACTIVE</span>
+          </div>
+          <p class="muted-sm">
+            Apni <strong>Google Gemini API Key</strong> (ya Groq / OpenRouter key) neeche paste karein aur <strong>Save &amp; Publish Live</strong> dabayein. AI ko aapke saare live prices, projects, reviews aur contact details apne aap pata rahenge.
+          </p>
+
+          <label class="toggle-item">
+            <input type="checkbox" id="admAiEnabled" />
+            <span><strong>Enable Public AI Chat Assistant</strong> (Key dalte hi visitors ko dikhega)</span>
+          </label>
+
+          <div class="adm-grid-2 mt-10">
+            <div>
+              <label class="adm-lbl">AI Provider</label>
+              <select id="admAiProvider" class="adm-input">
+                <option value="gemini">Google Gemini (Recommended - Free Key)</option>
+                <option value="groq">Groq (Super Fast Llama)</option>
+                <option value="openrouter">OpenRouter</option>
+              </select>
+            </div>
+            <div>
+              <label class="adm-lbl">AI Model Name</label>
+              <input type="text" id="admAiModel" class="adm-input" placeholder="gemini-2.5-flash" />
+            </div>
+          </div>
+
+          <div class="mt-10">
+            <label class="adm-lbl">API Key (Google AI Studio / Groq / OpenRouter)</label>
+            <div class="key-input-row">
+              <input type="password" id="admAiKey" class="adm-input" placeholder="AIzaSy... yahan apni key paste karein" autocomplete="off" />
+              <button type="button" class="icon-btn" id="toggleKeyVisBtn">Show</button>
+              <button type="button" class="btn btn-glass btn-sm" id="testAiKeyBtn">Test Key</button>
+            </div>
+            <div class="cloud-status" id="aiTestResult">Tip: Free Gemini Key aistudio.google.com se banayein.</div>
+          </div>
+
+          <div class="adm-grid-2 mt-10">
+            <div>
+              <label class="adm-lbl">AI Bot Name</label>
+              <input type="text" id="admAiBotName" class="adm-input" placeholder="Devaa AI" />
+            </div>
+            <div>
+              <label class="adm-lbl">Floating Button Text</label>
+              <input type="text" id="admAiFabLabel" class="adm-input" placeholder="Ask AI" />
+            </div>
+          </div>
+
+          <label class="adm-lbl mt-10">Welcome Message</label>
+          <textarea id="admAiWelcome" rows="2" class="adm-input" placeholder="Namaste! Main Devaa ka AI Assistant hoon..."></textarea>
+
+          <label class="adm-lbl mt-10">Extra Knowledge / Rules for AI (Optional)</label>
+          <textarea id="admAiNotes" rows="3" class="adm-input" placeholder="e.g. 50% advance payment lagta hai. Urgent 12h delivery ke Rs. 300 extra. Location: India."></textarea>
+        </div>
+
+        <!-- TAB 7: LIVE CLOUD SYNC -->
         <div class="admin-panel" id="tabCloud">
           <h4>Instant Public Live Sync (Free Firebase RTDB)</h4>
           <p class="muted-sm">
-            Agar aap chahte hain ki yahan se kiya gaya har change <strong>sabhi public visitors ko live dikhe</strong>, toh apna Free Firebase Realtime Database URL (e.g. <code>https://your-app-default-rtdb.firebaseio.com</code>) <code>script.js</code> mein ya yahan paste karein.
+            Aapka portfolio live Firebase cloud se connected hai. Yahan kiya gaya har publish sabhi visitors ko turant dikhta hai.
           </p>
           <label class="adm-lbl mt-10">Firebase Realtime Database Base URL</label>
-          <input type="url" id="admFirebaseUrl" class="adm-input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
-          <div class="cloud-status" id="cloudStatus">Mode: Local Browser Storage (Demo Mode)</div>
+          <input type="url" id="admFirebaseUrl" class="adm-input" placeholder="https://devaa-53484-default-rtdb.firebaseio.com" />
+          <div class="cloud-status" id="cloudStatus">Connected</div>
 
           <h4 class="mt-20">Backup &amp; Recovery</h4>
           <div class="backup-actions">
