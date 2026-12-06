@@ -738,3 +738,6 @@ img { max-width: 100%; display: block; }
 .ai-head-left strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.95rem;}
 .ai-online-tag{white-space:nowrap;font-size:0.68rem;gap:5px;}
 .ai-head-actions{flex-shrink:0;gap:5px;}
+/* AI_AUTO_DISCOVERY_V3 */
+.model-select-row{display:flex;gap:8px;align-items:center;}
+.model-select-row select{flex:1;min-width:0;}

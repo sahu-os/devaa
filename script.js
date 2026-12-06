@@ -6,7 +6,7 @@ const STORAGE_KEY = "devaa_pro_portfolio_v2";
 const CLOUD_URL_KEY = "devaa_pro_cloud_url_v2";
 
 const PROVIDER_DEFAULT_MODELS = {
-  gemini: "gemini-2.5-flash",
+  gemini: "auto",
   groq: "llama-3.3-70b-versatile",
   openrouter: "google/gemini-2.0-flash-exp:free"
 };
@@ -1162,7 +1162,7 @@ document.addEventListener("DOMContentLoaded", () => {
     draft.ai = {
       enabled: document.getElementById("admAiEnabled").checked,
       provider: document.getElementById("admAiProvider").value,
-      model: document.getElementById("admAiModel").value.trim() || "gemini-2.5-flash",
+      model: document.getElementById("admAiModel").value.trim() || "auto",
       apiKey: document.getElementById("admAiKey").value.trim(),
       botName: document.getElementById("admAiBotName").value.trim() || `${draft.profile.name} AI`,
       fabLabel: document.getElementById("admAiFabLabel").value.trim() || "Ask AI",
@@ -1400,5 +1400,296 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     });
+  });
+})();
+/* AI_AUTO_DISCOVERY_V3 */
+(function () {
+  const modelCache = { key: "", time: 0, list: [] };
+  let lastWorkingGeminiModel = "";
+
+  const NON_GEMINI_MODELS = {
+    groq: [
+      { id: "auto", label: "Auto (Best Fast Model)" },
+      { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B Versatile" },
+      { id: "llama-3.1-8b-instant", label: "Llama 3.1 8B Instant" }
+    ],
+    openrouter: [
+      { id: "auto", label: "Auto (Best Free Model)" },
+      { id: "google/gemini-2.0-flash-exp:free", label: "Gemini 2.0 Flash (Free)" },
+      { id: "meta-llama/llama-3.3-70b-instruct:free", label: "Llama 3.3 70B (Free)" }
+    ]
+  };
+
+  function scoreGeminiModel(id) {
+    const s = id.toLowerCase();
+    let score = 40;
+    if (s.includes("flash-lite")) score += 96;
+    else if (s.includes("flash")) score += 100;
+    else if (s.includes("hydrogen") || s.includes("carbon") || s.includes("neon")) score += 92;
+    else if (s.includes("pro")) score += 65;
+
+    if (s.includes("latest")) score += 12;
+    if (s.includes("2.5")) score += 10;
+    if (s.includes("3.") || s.includes("3-")) score += 9;
+    if (s.includes("2.0")) score += 7;
+    if (s.includes("exp")) score -= 18;
+    if (s.includes("preview")) score -= 5;
+    if (s.includes("thinking")) score -= 10;
+    return score;
+  }
+
+  async function fetchLiveGeminiModels(apiKey, force = false) {
+    const k = String(apiKey || "").trim();
+    if (!k) return [];
+    const now = Date.now();
+    if (!force && modelCache.key === k && (now - modelCache.time) < 10 * 60 * 1000 && modelCache.list.length) {
+      return modelCache.list;
+    }
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}&pageSize=100`);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Google Models Error (${res.status})`);
+    }
+
+    const blocked = /embedding|imagen|veo|aqa|tts|audio|live|realtime|image|robotics|computer-use|deep-research|transcribe|lyria|banana|moderation/i;
+    const list = (data.models || [])
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m) => ({
+        id: String(m.name || "").replace(/^models\//, ""),
+        label: m.displayName || String(m.name || "").replace(/^models\//, "")
+      }))
+      .filter((m) => m.id && /^gemini-/i.test(m.id) && !blocked.test(m.id))
+      .sort((a, b) => scoreGeminiModel(b.id) - scoreGeminiModel(a.id));
+
+    modelCache.key = k;
+    modelCache.time = now;
+    modelCache.list = list;
+    return list;
+  }
+
+  async function singleGeminiCall(apiKey, modelId, systemPrompt, messages) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const contents = messages.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.text }]
+    }));
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 550 }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Gemini error (${res.status})`);
+    }
+    const reply = data?.candidates?.[0]?.content?.parts?.map((pt) => pt.text).join("") || "";
+    if (!reply) throw new Error("Empty reply");
+    return reply.trim();
+  }
+
+  // Zero-Error Smart Studio Backup (Only used if ALL live cloud models fail simultaneously)
+  function buildInstantStudioReply(messages) {
+    const q = String((messages && messages[messages.length - 1]?.text) || "").toLowerCase();
+    const p = state.profile || {};
+    const waNum = cleanPhone(p.phone);
+    const waUrl = `https://wa.me/${waNum}`;
+
+    if (/price|pricing|rate|cost|kitna|paisa|rupee|charge|package|plan|budget/i.test(q)) {
+      if (state.sections && state.sections.pricing === false) {
+        return `Video length aur editing style ke hisab se custom pricing milti hai. Direct quote ke liye ${p.name} ko WhatsApp karein: ${waUrl}`;
+      }
+      const list = (state.pricing || []).map((pl) => `• **${pl.name}**: ${pl.price} ${pl.unit}`).join("\n");
+      return `${p.name} ke current editing packages:\n${list}\n\nBook karne ke liye WhatsApp karein: ${waUrl}`;
+    }
+
+    if (/service|edit|kya karte|reel|youtube|color|vfx|work|portfolio|sample/i.test(q)) {
+      const top = (state.projects || []).slice(0, 3).map((pr) => `• ${pr.title} (${pr.tag})`).join("\n");
+      return `${p.name} Reels/Shorts, YouTube long-form edits, DaVinci Color Grading aur After Effects VFX karte hain.\n\nPopular edits:\n${top}\n\nApna project discuss karein: ${waUrl}`;
+    }
+
+    if (/avail|slot|free|kab|delivery|time|urgent/i.test(q)) {
+      return `Current Status: **${state.statusText}**.\nFast turnaround ke liye apni footage link WhatsApp par bhejein: ${waUrl}`;
+    }
+
+    if (/contact|number|phone|whatsapp|email|book|call|hire|baat/i.test(q)) {
+      return `Aap seedha **${p.name}** se yahan connect kar sakte hain:\n• Phone/WhatsApp: +91 ${p.phone}\n• Direct Chat: ${waUrl}\n• Email: ${p.email}`;
+    }
+
+    if (/review|feedback|client|rating/i.test(q)) {
+      const r = (state.reviews || [])[0];
+      return r
+        ? `Clients ka feedback 5/5 hai! Jaise ${r.author} (${r.role}) ne kaha: "${r.text}"`
+        : `${p.name} ko creators aur brands ki taraf se 5-star ratings mili hain. Direct connect karein: ${waUrl}`;
+    }
+
+    return `Namaste! Main **${p.name}** ka Studio Assistant hoon. Hum Reels, YouTube edits, Color Grading aur VFX karte hain (${state.statusText}). Pricing, work ya booking ke liye seedha WhatsApp karein: ${waUrl}`;
+  }
+
+  // Override global callAiProvider with Live Auto-Discovery
+  window.callAiProvider = async function (config, messages) {
+    const provider = (config && config.provider) || "gemini";
+    const apiKey = String((config && config.apiKey) || "").trim();
+    const chosen = String((config && config.model) || "auto").trim();
+    const isTest = Array.isArray(messages) && messages.length === 1 && /Say 'Connected!'/i.test(messages[0].text || "");
+    const systemPrompt = buildAiSystemPrompt();
+
+    if (!apiKey) throw new Error("API Key missing.");
+
+    if (provider === "gemini") {
+      let discovered = [];
+      try {
+        discovered = (await fetchLiveGeminiModels(apiKey, isTest)).map((m) => m.id);
+      } catch (err) {
+        if (/api key not valid|api_key_invalid|permission_denied|401|403/i.test(String(err.message))) {
+          throw err;
+        }
+      }
+
+      const candidates = [];
+      if (chosen && chosen !== "auto") candidates.push(chosen);
+      if (lastWorkingGeminiModel && !candidates.includes(lastWorkingGeminiModel)) {
+        candidates.push(lastWorkingGeminiModel);
+      }
+      discovered.forEach((id) => { if (!candidates.includes(id)) candidates.push(id); });
+      ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"].forEach((id) => {
+        if (!candidates.includes(id)) candidates.push(id);
+      });
+
+      const tryList = candidates.slice(0, 7);
+      let lastErr = null;
+
+      for (let i = 0; i < tryList.length; i++) {
+        const modelId = tryList[i];
+        try {
+          const reply = await singleGeminiCall(apiKey, modelId, systemPrompt, messages);
+          lastWorkingGeminiModel = modelId;
+          return isTest ? `${reply} [Live: ${modelId}]` : reply;
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err?.message || err);
+          if (/api key not valid|api_key_invalid|permission_denied|401|403/i.test(msg)) {
+            throw err;
+          }
+        }
+      }
+
+      if (isTest) throw lastErr || new Error("Abhi sabhi models busy hain, 10 sec baad Test karein.");
+      return buildInstantStudioReply(messages);
+    }
+
+    // Groq / OpenRouter
+    const endpoint = provider === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://openrouter.ai/api/v1/chat/completions";
+    const fallbackModel = provider === "groq" ? "llama-3.3-70b-versatile" : "google/gemini-2.0-flash-exp:free";
+    const model = (!chosen || chosen === "auto") ? fallbackModel : chosen;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` };
+    if (provider === "openrouter") {
+      headers["HTTP-Referer"] = window.location.origin;
+      headers["X-Title"] = `${state.profile.name} Portfolio AI`;
+    }
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model,
+          temperature: 0.7,
+          max_tokens: 550,
+          messages: [{ role: "system", content: systemPrompt }, ...messages.map((m) => ({ role: m.role, content: m.text }))]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `API error (${res.status})`);
+      const reply = data?.choices?.[0]?.message?.content || "";
+      if (!reply) throw new Error("Empty reply");
+      return reply.trim();
+    } catch (err) {
+      if (isTest) throw err;
+      return buildInstantStudioReply(messages);
+    }
+  };
+
+  // Admin Panel Dropdown Auto-Sync UI
+  document.addEventListener("DOMContentLoaded", () => {
+    const sel = document.getElementById("admAiModel");
+    const provEl = document.getElementById("admAiProvider");
+    const keyEl = document.getElementById("admAiKey");
+    const syncBtn = document.getElementById("refreshModelsBtn");
+    const testBtn = document.getElementById("testAiKeyBtn");
+    const adminOverlay = document.getElementById("adminOverlay");
+    if (!sel || !provEl || !keyEl) return;
+
+    function fillSelect(items, desiredVal) {
+      const target = desiredVal || "auto";
+      sel.innerHTML = items.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+      if (items.some((m) => m.id === target)) {
+        sel.value = target;
+      } else if (target && target !== "auto") {
+        const opt = document.createElement("option");
+        opt.value = target;
+        opt.textContent = `${target} (Saved)`;
+        sel.appendChild(opt);
+        sel.value = target;
+      } else {
+        sel.value = "auto";
+      }
+    }
+
+    async function syncLiveModels(force = false, showMsg = false) {
+      const prov = provEl.value;
+      const desired = sel.value || (state.ai && state.ai.model) || "auto";
+
+      if (prov !== "gemini") {
+        fillSelect(NON_GEMINI_MODELS[prov] || [{ id: "auto", label: "Auto" }], desired);
+        return;
+      }
+
+      const base = [{ id: "auto", label: "Auto (Google Live - Recommended)" }];
+      const key = keyEl.value.trim();
+      if (!key) {
+        fillSelect(base, "auto");
+        return;
+      }
+
+      if (syncBtn) syncBtn.textContent = "...";
+      try {
+        const live = await fetchLiveGeminiModels(key, force);
+        const options = [...base, ...live.map((m) => ({ id: m.id, label: `${m.label} (${m.id})` }))];
+        // Agar purana saved model Google ki live list mein nahi hai (expire ho gaya), toh auto select kar do
+        const stillLive = desired === "auto" || live.some((m) => m.id === desired);
+        fillSelect(options, stillLive ? desired : "auto");
+        if (showMsg) showToast(`${live.length} live Google models load ho gaye!`);
+      } catch (err) {
+        fillSelect(base, desired);
+        if (showMsg) showToast("Sync failed: " + err.message);
+      } finally {
+        if (syncBtn) syncBtn.textContent = "Sync";
+      }
+    }
+
+    if (syncBtn) syncBtn.addEventListener("click", () => syncLiveModels(true, true));
+    if (testBtn) testBtn.addEventListener("click", () => syncLiveModels(true, false));
+    provEl.addEventListener("change", () => syncLiveModels(false, false));
+    keyEl.addEventListener("blur", () => { if (keyEl.value.trim().length > 10) syncLiveModels(true, false); });
+
+    if (adminOverlay) {
+      let wasOpen = false;
+      new MutationObserver(() => {
+        const isOpen = adminOverlay.classList.contains("open");
+        if (isOpen && !wasOpen) {
+          const savedModel = (state.ai && state.ai.model) || "auto";
+          fillSelect([{ id: "auto", label: "Auto (Google Live - Recommended)" }], savedModel);
+          syncLiveModels(false, false);
+        }
+        wasOpen = isOpen;
+      }).observe(adminOverlay, { attributes: true, attributeFilter: ["class"] });
+    }
   });
 })();
