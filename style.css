@@ -732,3 +732,9 @@ img { max-width: 100%; display: block; }
 .ai-icon-btn.ai-voice-on{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),0.14);}
 .ai-icon-btn.ai-voice-off{opacity:0.55;}
 @media (max-width:420px){.ai-chat-header{padding:12px;}.ai-icon-btn{padding:5px 8px;font-size:0.72rem;}}
+/* AI_BACK_AND_UI_PATCH_V2 */
+.ai-head-left{min-width:0;gap:8px;}
+.ai-head-left>div{min-width:0;}
+.ai-head-left strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.95rem;}
+.ai-online-tag{white-space:nowrap;font-size:0.68rem;gap:5px;}
+.ai-head-actions{flex-shrink:0;gap:5px;}

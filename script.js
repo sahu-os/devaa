@@ -1304,3 +1304,101 @@ document.addEventListener("DOMContentLoaded", () => {
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
   });
 })();
+/* AI_BACK_AND_UI_PATCH_V2 */
+(function () {
+  // A) Gemini High-Demand Auto-Fallback (No more temporary spike errors)
+  if (typeof window.callAiProvider === "function") {
+    const origCallAi = window.callAiProvider;
+    window.callAiProvider = async function (config, messages) {
+      const provider = (config && config.provider) || "gemini";
+      if (provider !== "gemini") return origCallAi(config, messages);
+
+      const primary = (config.model || "gemini-2.5-flash").trim();
+      const models = [...new Set([
+        primary,
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite"
+      ])];
+
+      let lastErr;
+      for (let i = 0; i < models.length; i++) {
+        try {
+          return await origCallAi({ ...config, model: models[i] }, messages);
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err && err.message ? err.message : err);
+          if (/api key not valid|api_key_invalid|permission_denied|401|403/i.test(msg)) {
+            throw err;
+          }
+          if (i < models.length - 1) {
+            await new Promise((r) => setTimeout(r, 350));
+          }
+        }
+      }
+      throw lastErr || new Error("AI busy hai, thodi der baad try karein.");
+    };
+  }
+
+  // B) Mobile Back Button Fix (Closes AI Chat / Modals instead of exiting site)
+  document.addEventListener("DOMContentLoaded", () => {
+    const overlays = [
+      { id: "pinModal",      closeId: "closePinBtn" },
+      { id: "adminOverlay",  closeId: "closeAdminBtn" },
+      { id: "cinemaModal",   closeId: "closeModalBtn" },
+      { id: "aiChatWindow",  closeId: "aiCloseBtn" }
+    ];
+
+    const openMap = new Map();
+    let overlayDepth = 0;
+    let closingFromPop = false;
+    let ignoreNextPop = false;
+
+    const mo = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        const el = m.target;
+        const wasOpen = openMap.get(el) || false;
+        const isOpen = el.classList.contains("open");
+        if (wasOpen === isOpen) return;
+        openMap.set(el, isOpen);
+
+        if (isOpen) {
+          overlayDepth++;
+          try { history.pushState({ devaaOverlay: el.id }, ""); } catch (_) {}
+        } else if (!closingFromPop && overlayDepth > 0) {
+          overlayDepth--;
+          ignoreNextPop = true;
+          try { history.back(); } catch (_) { ignoreNextPop = false; }
+          setTimeout(() => { ignoreNextPop = false; }, 300);
+        }
+      });
+    });
+
+    overlays.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      openMap.set(el, el.classList.contains("open"));
+      mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+
+    window.addEventListener("popstate", () => {
+      if (ignoreNextPop) {
+        ignoreNextPop = false;
+        return;
+      }
+      for (const item of overlays) {
+        const el = document.getElementById(item.id);
+        if (el && el.classList.contains("open")) {
+          closingFromPop = true;
+          overlayDepth = Math.max(0, overlayDepth - 1);
+          if (window.devaaStopVoice) window.devaaStopVoice();
+          const closeBtn = document.getElementById(item.closeId);
+          if (closeBtn) closeBtn.click();
+          else el.classList.remove("open");
+          setTimeout(() => { closingFromPop = false; }, 120);
+          return;
+        }
+      }
+    });
+  });
+})();
