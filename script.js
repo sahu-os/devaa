@@ -1,0 +1,957 @@
+// =========================================================================
+// LIVE PUBLIC SYNC CONFIG (OPTIONAL - 100% FREE FIREBASE REALTIME DATABASE)
+// Paste your Firebase Realtime Database URL below before hosting online
+// Example: "https://devaa-portfolio-default-rtdb.firebaseio.com"
+// Leave empty "" for offline/localStorage mode.
+// =========================================================================
+const DEFAULT_FIREBASE_URL = "https://devaa-53484-default-rtdb.firebaseio.com";
+const STORAGE_KEY = "devaa_pro_portfolio_v2";
+const CLOUD_URL_KEY = "devaa_pro_cloud_url_v2";
+
+// Default Portfolio Data (100% editable via Hidden Admin Panel)
+const DEFAULT_DATA = {
+  pin: "2026",
+  theme: "amber",
+  statusPreset: "available",
+  statusText: "AVAILABLE FOR PROJECTS • 24-48H DELIVERY",
+  sections: {
+    pricing: true,
+    colorLab: true,
+    reviews: true,
+    floatingWa: true
+  },
+  profile: {
+    name: "DEVAA",
+    phone: "9201427551",
+    email: "ramshokramshok053@gmail.com",
+    instagram: "",
+    youtube: "",
+    showreelUrl: "",
+    headline: "Turning Raw|Footage Into",
+    highlight: "Cinema.",
+    bio: "Main hoon Devaa — Pro Video Editor, Colorist aur Visual Storyteller. High-retention Reels, YouTube documentaries, cinema grading aur clean VFX jo viewers ko screen par rok kar rakhein.",
+    stats: [
+      { num: "150+", label: "Projects Done" },
+      { num: "12M+", label: "Organic Views" },
+      { num: "98%",  label: "Happy Clients" }
+    ]
+  },
+  projects: [
+    {
+      id: "p1", category: "reels", tag: "REELS & SHORTS", title: "High-Retention Viral Reel Pack",
+      duration: "00:42", metaLeft: "9:16 Vertical", metaRight: "Premiere + AE",
+      software: "Premiere Pro + After Effects", specs: "4K Vertical • 60 FPS", turnaround: "24 Hours",
+      grad: "grad-1", thumbUrl: "", videoUrl: "",
+      desc: "First 3-second hook optimization, punchy kinetic captions, custom SFX layering aur fast-paced B-roll cuts."
+    },
+    {
+      id: "p2", category: "youtube", tag: "YOUTUBE", title: "Documentary Style YouTube Edit",
+      duration: "14:20", metaLeft: "16:9 4K", metaRight: "Storytelling",
+      software: "Premiere Pro + Audition", specs: "4K 16:9 • Map Motion", turnaround: "48 Hours",
+      grad: "grad-2", thumbUrl: "", videoUrl: "",
+      desc: "MagnatesMedia inspired pacing, animated headlines, clean audio mastering aur immersive ambient soundscapes."
+    },
+    {
+      id: "p3", category: "grading", tag: "COLOR LAB", title: "Automotive Night Film Grade",
+      duration: "01:35", metaLeft: "DaVinci Resolve", metaRight: "S-Log3",
+      software: "DaVinci Resolve Studio", specs: "10-Bit LOG • 35mm Halation", turnaround: "24 Hours",
+      grad: "grad-3", thumbUrl: "", videoUrl: "",
+      desc: "Flat LOG footage ko rich cinematic teal-amber tones, balanced skin tones aur film grain mein transform kiya."
+    },
+    {
+      id: "p4", category: "vfx", tag: "VFX & MOTION", title: "3D Product Commercial & VFX",
+      duration: "00:58", metaLeft: "After Effects", metaRight: "3D Tracking",
+      software: "After Effects + Element 3D", specs: "4K • Glow Compositing", turnaround: "72 Hours",
+      grad: "grad-4", thumbUrl: "", videoUrl: "",
+      desc: "Brand teaser jisme 3D tracked callouts, beat-synced transitions aur sleek glow compositing shamil hai."
+    },
+    {
+      id: "p5", category: "reels", tag: "SPEED RAMP", title: "Lifestyle Speed-Ramp Montage",
+      duration: "00:29", metaLeft: "60 FPS", metaRight: "Beat Sync",
+      software: "Premiere Pro + AE", specs: "Optical Flow • Bass Sync", turnaround: "24 Hours",
+      grad: "grad-5", thumbUrl: "", videoUrl: "",
+      desc: "Ultra-smooth velocity curves, whip pans, motion blur aur bass-synced hits jo instant energy create karein."
+    },
+    {
+      id: "p6", category: "youtube", tag: "PODCAST", title: "Podcast & Talking-Head Master",
+      duration: "28:15", metaLeft: "Multi-Cam", metaRight: "Audio Master",
+      software: "Premiere Pro + DaVinci", specs: "Multi-Cam • Studio EQ", turnaround: "48 Hours",
+      grad: "grad-6", thumbUrl: "", videoUrl: "",
+      desc: "Multi-camera cuts, studio vocal clarity, smart B-roll cutaways aur viral highlight clips extraction."
+    }
+  ],
+  pricing: [
+    {
+      id: "pl1", tag: "STARTER", name: "Short-Form Reel", price: "₹499", unit: "/ video",
+      desc: "Creators aur brands ke liye scroll-stopping Instagram Reels & Shorts.",
+      featured: false,
+      features: ["Up to 60s 4K Export", "Kinetic Captions & SFX", "Color Correction", "24-Hour Delivery • 2 Revisions"]
+    },
+    {
+      id: "pl2", tag: "CREATOR PRO", name: "YouTube / Cinema Edit", price: "₹1,499", unit: "/ video",
+      desc: "YouTube channels aur storytelling videos ke liye complete post-production.",
+      featured: true,
+      features: ["Up to 12 Mins 4K 60FPS", "Motion Graphics & B-Roll", "Pro Color Grade + Audio Mix", "48-Hour Delivery • Priority Support"]
+    },
+    {
+      id: "pl3", tag: "RETAINER", name: "Monthly Brand Pack", price: "Custom", unit: "/ month",
+      desc: "Regular creators aur businesses ke liye dedicated monthly video editor.",
+      featured: false,
+      features: ["12–20 Reels + 4 Long Videos", "Same-Day Priority Delivery", "Dedicated Drive Workflow", "Custom Brand LUT & Style"]
+    }
+  ],
+  reviews: [
+    {
+      id: "r1", stars: 5,
+      text: "Devaa ki editing speed aur retention sense next-level hai. Mere last 4 Reels mein average views 3x jump kar gaye.",
+      author: "Rohan Mehta", role: "Content Creator • 120K+ Followers"
+    },
+    {
+      id: "r2", stars: 5,
+      text: "Time par delivery aur zero excuses. Color grading bilkul cinematic movie jaisi lagti hai, audience ne comments mein tareef ki.",
+      author: "Ankit Sharma", role: "YouTuber & Motovlogger"
+    },
+    {
+      id: "r3", stars: 5,
+      text: "Humne apne brand launch ads ke liye hire kiya tha. Sound design aur motion graphics ne commercial ko agency-level bana diya.",
+      author: "Priya Kapoor", role: "Founder, UrbanWear Studio"
+    }
+  ]
+};
+
+// State
+let state = structuredClone(DEFAULT_DATA);
+let activeFilter = "all";
+
+// Utilities
+const esc = (str) => String(str ?? "").replace(/[&<>"']/g, (m) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[m]));
+
+const cleanPhone = (p) => {
+  const digits = String(p || "").replace(/\D/g, "");
+  return digits.length === 10 ? "91" + digits : digits;
+};
+
+const getCloudBaseUrl = () => {
+  const saved = localStorage.getItem(CLOUD_URL_KEY) || "";
+  const url = (DEFAULT_FIREBASE_URL || saved).trim().replace(/\/+$/, "");
+  return url;
+};
+
+let toastTimer;
+const showToast = (msg) => {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2700);
+};
+
+const copyText = (text) => {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast("Copied: " + text));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+    document.body.removeChild(ta); showToast("Copied: " + text);
+  }
+};
+
+// Video URL Parser (YouTube, Shorts, Google Drive, Direct MP4)
+const buildEmbedHtml = (url) => {
+  if (!url || !url.trim()) return "";
+  const u = url.trim();
+  const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) {
+    return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  const driveMatch = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (driveMatch) {
+    return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" allow="autoplay" allowfullscreen></iframe>`;
+  }
+  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(u)) {
+    return `<video src="${esc(u)}" controls autoplay playsinline></video>`;
+  }
+  return "";
+};
+
+// Deep merge helper so old saved JSON never misses new fields
+const mergeWithDefaults = (incoming) => {
+  if (!incoming || typeof incoming !== "object") return structuredClone(DEFAULT_DATA);
+  return {
+    ...structuredClone(DEFAULT_DATA),
+    ...incoming,
+    sections: { ...DEFAULT_DATA.sections, ...(incoming.sections || {}) },
+    profile: { ...DEFAULT_DATA.profile, ...(incoming.profile || {}) },
+    projects: Array.isArray(incoming.projects) ? incoming.projects : structuredClone(DEFAULT_DATA.projects),
+    pricing: Array.isArray(incoming.pricing) ? incoming.pricing : structuredClone(DEFAULT_DATA.pricing),
+    reviews: Array.isArray(incoming.reviews) ? incoming.reviews : structuredClone(DEFAULT_DATA.reviews)
+  };
+};
+
+// =========================================================================
+// LOAD & RENDER SITE
+// =========================================================================
+async function loadSiteData() {
+  // 1. Fast load from localStorage
+  try {
+    const localRaw = localStorage.getItem(STORAGE_KEY);
+    if (localRaw) state = mergeWithDefaults(JSON.parse(localRaw));
+  } catch (_) {}
+  renderSite();
+
+  // 2. If Firebase Realtime DB URL is set, pull latest live public data
+  const cloudBase = getCloudBaseUrl();
+  if (cloudBase) {
+    try {
+      const res = await fetch(`${cloudBase}/devaaPortfolio.json?t=${Date.now()}`);
+      if (res.ok) {
+        const cloudData = await res.json();
+        if (cloudData) {
+          state = mergeWithDefaults(cloudData);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderSite();
+        }
+      }
+    } catch (err) {
+      console.warn("Cloud sync offline, using cached version.", err);
+    }
+  }
+}
+
+function renderSite() {
+  // Theme
+  document.documentElement.setAttribute("data-theme", state.theme || "amber");
+  document.title = `${state.profile.name} — Pro Video Editor & Portfolio`;
+
+  // Section Visibility
+  document.querySelectorAll("[data-section]").forEach((el) => {
+    const key = el.getAttribute("data-section");
+    el.classList.toggle("section-hidden", state.sections[key] === false);
+  });
+  document.querySelectorAll("[data-nav-sec]").forEach((el) => {
+    const key = el.getAttribute("data-nav-sec");
+    el.classList.toggle("section-hidden", state.sections[key] === false);
+  });
+
+  // Branding & Hero
+  const brandHtml = `${esc(state.profile.name)}<span class="accent">.</span>`;
+  document.getElementById("navBrandText").innerHTML = brandHtml;
+  document.getElementById("footerBrandText").innerHTML = brandHtml;
+  document.getElementById("footerName").textContent = state.profile.name;
+
+  document.getElementById("heroStatusText").textContent = state.statusText;
+  const dot = document.getElementById("statusDot");
+  dot.className = "pulse-dot " + (state.statusPreset || "available");
+
+  const lines = (state.profile.headline || "Turning Raw|Footage Into").split("|").map(esc).join("<br />");
+  document.getElementById("heroTitle").innerHTML = `${lines} <span class="text-gradient">${esc(state.profile.highlight)}</span>`;
+  document.getElementById("heroBio").textContent = state.profile.bio;
+
+  // Stats
+  const statsWrap = document.getElementById("heroMetrics");
+  statsWrap.innerHTML = (state.profile.stats || []).map((s) => `
+    <div>
+      <div class="metric-val">${esc(s.num)}</div>
+      <span class="metric-label">${esc(s.label)}</span>
+    </div>
+  `).join("");
+
+  // Contact Info & WhatsApp Links
+  const phone10 = state.profile.phone;
+  const waNum = cleanPhone(phone10);
+  const waQuick = `https://wa.me/${waNum}?text=${encodeURIComponent("Hi " + state.profile.name + "! Mujhe video editing project discuss karna hai.")}`;
+
+  const dPhone = document.getElementById("displayPhone");
+  dPhone.textContent = "+91 " + phone10;
+  dPhone.href = "tel:+91" + phone10;
+  document.getElementById("directWaBtn").href = waQuick;
+  document.getElementById("floatingWa").href = waQuick;
+  document.getElementById("footerPhone").textContent = "+91 " + phone10;
+  document.getElementById("footerPhone").href = "tel:+91" + phone10;
+
+  const dEmail = document.getElementById("displayEmail");
+  dEmail.textContent = state.profile.email;
+  dEmail.href = "mailto:" + state.profile.email;
+  document.getElementById("footerEmail").textContent = state.profile.email;
+  document.getElementById("footerEmail").href = "mailto:" + state.profile.email;
+
+  // Social Buttons
+  const socialRow = document.getElementById("socialLinksRow");
+  let socialHtml = "";
+  if (state.profile.instagram) {
+    socialHtml += `<a href="${esc(state.profile.instagram)}" target="_blank" rel="noopener" class="icon-btn">Instagram &nearr;</a>`;
+  }
+  if (state.profile.youtube) {
+    socialHtml += `<a href="${esc(state.profile.youtube)}" target="_blank" rel="noopener" class="icon-btn">YouTube &nearr;</a>`;
+  }
+  socialRow.innerHTML = socialHtml;
+
+  // Render Projects
+  const workGrid = document.getElementById("workGrid");
+  workGrid.innerHTML = state.projects.map((p, idx) => {
+    const isHidden = activeFilter !== "all" && p.category !== activeFilter;
+    const bgStyle = p.thumbUrl ? `style="background-image:url('${esc(p.thumbUrl)}')"` : "";
+    return `
+      <article class="work-card ${isHidden ? "hidden" : ""}" data-proj-idx="${idx}">
+        <div class="work-thumb ${esc(p.grad || "grad-1")}" ${bgStyle}>
+          <span class="work-badge">${esc(p.tag)}</span>
+          <span class="work-duration">${esc(p.duration)}</span>
+          <div class="work-hover-play">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+        </div>
+        <div class="work-body">
+          <div class="work-meta"><span>${esc(p.metaLeft)}</span><span>${esc(p.metaRight)}</span></div>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.desc)}</p>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  // Render Reviews
+  const reviewsGrid = document.getElementById("reviewsGrid");
+  reviewsGrid.innerHTML = state.reviews.map((r) => `
+    <div class="review-card">
+      <div>
+        <div class="review-stars">${"&#9733;".repeat(Math.min(5, Math.max(1, Number(r.stars) || 5)))}</div>
+        <p class="review-text">&ldquo;${esc(r.text)}&rdquo;</p>
+      </div>
+      <div class="review-author">
+        <strong>${esc(r.author)}</strong>
+        <span>${esc(r.role)}</span>
+      </div>
+    </div>
+  `).join("");
+
+  // Render Pricing
+  const pricingGrid = document.getElementById("pricingGrid");
+  pricingGrid.innerHTML = state.pricing.map((pl) => `
+    <div class="price-card ${pl.featured ? "featured" : ""}">
+      ${pl.featured ? '<span class="popular-badge">MOST POPULAR</span>' : ""}
+      <span class="plan-tag">${esc(pl.tag)}</span>
+      <h3>${esc(pl.name)}</h3>
+      <div class="price-value">${esc(pl.price)} <span>${esc(pl.unit)}</span></div>
+      <p class="plan-desc">${esc(pl.desc)}</p>
+      <ul class="plan-features">
+        ${(pl.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}
+      </ul>
+      <button class="btn ${pl.featured ? "btn-primary" : "btn-outline"} full-w book-plan-btn" data-plan="${esc(pl.name + " (" + pl.price + ")")}" type="button">Book on WhatsApp</button>
+    </div>
+  `).join("");
+}
+
+// =========================================================================
+// MAIN INTERACTIONS
+// =========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Fast Preloader
+  const preloader = document.getElementById("preloader");
+  const loaderPercent = document.getElementById("loaderPercent");
+  const loaderFill = document.getElementById("loaderFill");
+  let prog = 0;
+  const loadTimer = setInterval(() => {
+    prog += Math.floor(Math.random() * 22) + 14;
+    if (prog >= 100) {
+      prog = 100; clearInterval(loadTimer);
+      setTimeout(() => preloader.classList.add("hide"), 180);
+    }
+    loaderPercent.textContent = String(prog).padStart(2, "0") + "%";
+    loaderFill.style.width = prog + "%";
+  }, 55);
+  setTimeout(() => preloader.classList.add("hide"), 1500);
+
+  // Live Timecode
+  const tcEl = document.getElementById("timecode");
+  let fr = 0;
+  setInterval(() => {
+    if (!tcEl) return;
+    fr = (fr + 2) % 60;
+    const d = new Date();
+    tcEl.textContent = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}:${String(fr).padStart(2,"0")}`;
+  }, 45);
+
+  // Navbar & Mobile Drawer
+  const navbar = document.getElementById("navbar");
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  const navBackdrop = document.getElementById("navBackdrop");
+
+  const closeNav = () => {
+    menuToggle.classList.remove("active");
+    navLinks.classList.remove("open");
+    navBackdrop.classList.remove("open");
+  };
+  window.addEventListener("scroll", () => navbar.classList.toggle("scrolled", window.scrollY > 24));
+  menuToggle.addEventListener("click", () => {
+    const open = navLinks.classList.toggle("open");
+    menuToggle.classList.toggle("active", open);
+    navBackdrop.classList.toggle("open", open);
+  });
+  navBackdrop.addEventListener("click", closeNav);
+  navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
+
+  // Desktop Magnetic Cursor
+  if (window.matchMedia("(pointer: fine)").matches) {
+    const dot = document.getElementById("cursorDot");
+    const ring = document.getElementById("cursorRing");
+    let rx = 0, ry = 0, mx = 0, my = 0;
+    window.addEventListener("mousemove", (e) => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.opacity = "1"; ring.style.opacity = "1";
+      dot.style.left = mx + "px"; dot.style.top = my + "px";
+    });
+    const loop = () => {
+      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+      ring.style.left = rx + "px"; ring.style.top = ry + "px";
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  // Reveal Observer
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("visible"); obs.unobserve(en.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+  // Filter Tabs
+  document.getElementById("filterBar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
+    document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    renderSite();
+  });
+
+  // Color Grading Slider
+  const compareWrapper = document.getElementById("compareWrapper");
+  const compareRange = document.getElementById("compareRange");
+  compareRange.addEventListener("input", (e) => compareWrapper.style.setProperty("--pos", e.target.value + "%"));
+
+  // Cinema Preview Modal
+  const cinemaModal = document.getElementById("cinemaModal");
+  const modalPlayerMount = document.getElementById("modalPlayerMount");
+  const modalFallback = document.getElementById("modalFallback");
+
+  const openVideoModal = (item) => {
+    document.getElementById("modalTag").textContent = item.tag;
+    document.getElementById("modalTitle").textContent = item.title;
+    document.getElementById("modalDesc").textContent = item.desc;
+    document.getElementById("modalSoftware").textContent = item.software;
+    document.getElementById("modalSpecs").textContent = item.specs;
+    document.getElementById("modalTurnaround").textContent = item.turnaround;
+
+    const waNum = cleanPhone(state.profile.phone);
+    document.getElementById("modalBookLink").href =
+      `https://wa.me/${waNum}?text=${encodeURIComponent("Hi " + state.profile.name + "! Mujhe '" + item.title + "' jaisa edit karwana hai.")}`;
+
+    const embed = buildEmbedHtml(item.videoUrl);
+    if (embed) {
+      modalPlayerMount.innerHTML = embed;
+      modalPlayerMount.classList.add("active");
+      modalFallback.style.display = "none";
+    } else {
+      modalPlayerMount.innerHTML = "";
+      modalPlayerMount.classList.remove("active");
+      modalFallback.style.display = "flex";
+    }
+    cinemaModal.classList.add("open");
+    cinemaModal.setAttribute("aria-hidden", "false");
+  };
+
+  const closeVideoModal = () => {
+    cinemaModal.classList.remove("open");
+    cinemaModal.setAttribute("aria-hidden", "true");
+    modalPlayerMount.innerHTML = "";
+    modalPlayerMount.classList.remove("active");
+  };
+
+  document.getElementById("workGrid").addEventListener("click", (e) => {
+    const card = e.target.closest(".work-card");
+    if (!card) return;
+    const proj = state.projects[Number(card.dataset.projIdx)];
+    if (proj) openVideoModal(proj);
+  });
+
+  const openShowreel = () => openVideoModal({
+    tag: "OFFICIAL SHOWREEL",
+    title: `${state.profile.name} — Master Editing Showreel`,
+    desc: "High-retention Instagram Reels, YouTube storytelling cuts, cinema color grading aur VFX highlights ek hi showreel mein.",
+    software: "Premiere Pro • AE • DaVinci",
+    specs: "4K 60FPS • Master Audio",
+    turnaround: "24-48 Hours",
+    videoUrl: state.profile.showreelUrl
+  });
+
+  document.getElementById("openShowreelBtn").addEventListener("click", openShowreel);
+  document.getElementById("heroPlayTrigger").addEventListener("click", openShowreel);
+  document.getElementById("closeModalBtn").addEventListener("click", closeVideoModal);
+  cinemaModal.addEventListener("click", (e) => { if (e.target === cinemaModal) closeVideoModal(); });
+
+  // Pricing Click Delegation
+  document.getElementById("pricingGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest(".book-plan-btn");
+    if (!btn) return;
+    const waNum = cleanPhone(state.profile.phone);
+    const msg = encodeURIComponent(`Hi ${state.profile.name}! Mujhe "${btn.dataset.plan}" plan book karna hai.`);
+    window.open(`https://wa.me/${waNum}?text=${msg}`, "_blank", "noopener");
+  });
+
+  // Copy Phone & Email
+  document.getElementById("copyPhoneBtn").addEventListener("click", () => copyText(state.profile.phone));
+  document.getElementById("copyEmailBtn").addEventListener("click", () => copyText(state.profile.email));
+
+  // Project Brief Form
+  const getBrief = () => {
+    const name = document.getElementById("clientName").value.trim();
+    const type = document.getElementById("projectType").value;
+    const budget = document.getElementById("projectBudget").value.trim() || "Flexible";
+    const details = document.getElementById("projectDetails").value.trim();
+    if (!name || !details) { showToast("Apna naam aur project details fill karein."); return null; }
+    return { name, type, budget, details };
+  };
+
+  document.getElementById("briefForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = getBrief(); if (!d) return;
+    const waNum = cleanPhone(state.profile.phone);
+    const txt = `Hi ${encodeURIComponent(state.profile.name)}! New Editing Inquiry:%0A%0A*Name:* ${encodeURIComponent(d.name)}%0A*Category:* ${encodeURIComponent(d.type)}%0A*Budget:* ${encodeURIComponent(d.budget)}%0A*Details:* ${encodeURIComponent(d.details)}`;
+    window.open(`https://wa.me/${waNum}?text=${txt}`, "_blank", "noopener");
+  });
+
+  document.getElementById("sendEmailBtn").addEventListener("click", () => {
+    const d = getBrief(); if (!d) return;
+    const sub = encodeURIComponent(`Editing Inquiry - ${d.type} (${d.name})`);
+    const body = encodeURIComponent(`Hi ${state.profile.name},\n\nName: ${d.name}\nCategory: ${d.type}\nBudget: ${d.budget}\n\nDetails:\n${d.details}`);
+    window.location.href = `mailto:${state.profile.email}?subject=${sub}&body=${body}`;
+  });
+
+  // =========================================================================
+  // HIDDEN ADMIN STUDIO TRIGGERS (INVISIBLE TO PUBLIC)
+  // 1) Tap/Click "DEVAA." logo 5 times within 3 seconds
+  // 2) Press Ctrl + Shift + E
+  // 3) Open URL with #devaa-studio
+  // =========================================================================
+  const pinModal = document.getElementById("pinModal");
+  const pinInput = document.getElementById("pinInput");
+  const adminOverlay = document.getElementById("adminOverlay");
+
+  const openPinGate = () => {
+    pinInput.value = "";
+    pinModal.classList.add("open");
+    pinModal.setAttribute("aria-hidden", "false");
+    setTimeout(() => pinInput.focus(), 120);
+  };
+  const closePinGate = () => {
+    pinModal.classList.remove("open");
+    pinModal.setAttribute("aria-hidden", "true");
+  };
+
+  let tapCount = 0, tapTimer;
+  document.getElementById("secretLogo").addEventListener("click", (e) => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      e.preventDefault();
+      tapCount = 0;
+      openPinGate();
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2400);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      openPinGate();
+    }
+    if (e.key === "Escape") {
+      closeVideoModal();
+      closePinGate();
+    }
+  });
+
+  if (window.location.hash === "#devaa-studio") {
+    history.replaceState(null, "", window.location.pathname);
+    setTimeout(openPinGate, 600);
+  }
+
+  document.getElementById("closePinBtn").addEventListener("click", closePinGate);
+  document.getElementById("pinForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (pinInput.value.trim() === String(state.pin || "2026")) {
+      closePinGate();
+      openAdminStudio();
+    } else {
+      showToast("Wrong PIN! Try again.");
+      pinInput.value = "";
+    }
+  });
+
+  // =========================================================================
+  // ADMIN STUDIO LOGIC
+  // =========================================================================
+  let draft = null;
+
+  function openAdminStudio() {
+    draft = structuredClone(state);
+    populateAdminUI();
+    adminOverlay.classList.add("open");
+    adminOverlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeAdminStudio() {
+    adminOverlay.classList.remove("open");
+    adminOverlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+  document.getElementById("closeAdminBtn").addEventListener("click", closeAdminStudio);
+
+  // Admin Tabs
+  document.getElementById("adminTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".admin-tab");
+    if (!btn) return;
+    document.querySelectorAll(".admin-tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".admin-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+
+  function populateAdminUI() {
+    // Theme chips
+    document.querySelectorAll(".theme-chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.pickTheme === draft.theme);
+    });
+    document.getElementById("admStatusPreset").value = draft.statusPreset || "available";
+    document.getElementById("admStatusText").value = draft.statusText || "";
+    document.getElementById("togPricing").checked = draft.sections.pricing !== false;
+    document.getElementById("togColorLab").checked = draft.sections.colorLab !== false;
+    document.getElementById("togReviews").checked = draft.sections.reviews !== false;
+    document.getElementById("togFloatingWa").checked = draft.sections.floatingWa !== false;
+    document.getElementById("admPin").value = draft.pin || "2026";
+
+    // Profile
+    document.getElementById("admName").value = draft.profile.name || "";
+    document.getElementById("admPhone").value = draft.profile.phone || "";
+    document.getElementById("admEmail").value = draft.profile.email || "";
+    document.getElementById("admShowreel").value = draft.profile.showreelUrl || "";
+    document.getElementById("admInsta").value = draft.profile.instagram || "";
+    document.getElementById("admYt").value = draft.profile.youtube || "";
+    document.getElementById("admHeadline").value = draft.profile.headline || "";
+    document.getElementById("admHighlight").value = draft.profile.highlight || "";
+    document.getElementById("admBio").value = draft.profile.bio || "";
+    const st = draft.profile.stats || [];
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`admS${i+1}Num`).value = st[i]?.num || "";
+      document.getElementById(`admS${i+1}Lbl`).value = st[i]?.label || "";
+    }
+
+    // Cloud URL
+    const currentCloud = getCloudBaseUrl();
+    document.getElementById("admFirebaseUrl").value = currentCloud;
+    document.getElementById("cloudStatus").textContent = currentCloud
+      ? `Connected Live Cloud: ${currentCloud}`
+      : "Mode: Local Browser Storage (Paste Firebase URL to sync globally)";
+
+    renderAdminProjects();
+    renderAdminPricing();
+    renderAdminReviews();
+  }
+
+  // Theme live preview click
+  document.getElementById("themePicker").addEventListener("click", (e) => {
+    const chip = e.target.closest(".theme-chip");
+    if (!chip) return;
+    draft.theme = chip.dataset.pickTheme;
+    document.documentElement.setAttribute("data-theme", draft.theme);
+    document.querySelectorAll(".theme-chip").forEach((c) => c.classList.toggle("active", c === chip));
+  });
+
+  // Render Admin Projects Editor
+  function renderAdminProjects() {
+    const box = document.getElementById("admProjectsList");
+    box.innerHTML = draft.projects.map((p, i) => `
+      <div class="adm-item-card" data-p-i="${i}">
+        <div class="adm-item-head">
+          <strong>Video #${i + 1}</strong>
+          <button type="button" class="icon-btn danger-btn del-proj" data-i="${i}">Delete</button>
+        </div>
+        <div class="adm-grid-2">
+          <input class="adm-input p-title" value="${esc(p.title)}" placeholder="Project Title" />
+          <select class="adm-input p-cat">
+            <option value="reels" ${p.category==="reels"?"selected":""}>Reels &amp; Shorts</option>
+            <option value="youtube" ${p.category==="youtube"?"selected":""}>YouTube</option>
+            <option value="grading" ${p.category==="grading"?"selected":""}>Color Grade</option>
+            <option value="vfx" ${p.category==="vfx"?"selected":""}>VFX &amp; Motion</option>
+          </select>
+        </div>
+        <div class="adm-grid-3">
+          <input class="adm-input p-tag" value="${esc(p.tag)}" placeholder="Badge (e.g. REELS)" />
+          <input class="adm-input p-dur" value="${esc(p.duration)}" placeholder="00:45" />
+          <select class="adm-input p-grad">
+            <option value="grad-1" ${p.grad==="grad-1"?"selected":""}>Amber Cover</option>
+            <option value="grad-2" ${p.grad==="grad-2"?"selected":""}>Ocean Cover</option>
+            <option value="grad-3" ${p.grad==="grad-3"?"selected":""}>Neon Pink Cover</option>
+            <option value="grad-4" ${p.grad==="grad-4"?"selected":""}>Violet Cover</option>
+            <option value="grad-5" ${p.grad==="grad-5"?"selected":""}>Emerald Cover</option>
+            <option value="grad-6" ${p.grad==="grad-6"?"selected":""}>Crimson Cover</option>
+          </select>
+        </div>
+        <div class="adm-grid-2">
+          <input class="adm-input p-video" value="${esc(p.videoUrl)}" placeholder="YouTube / Shorts / Drive Video URL" />
+          <input class="adm-input p-thumb" value="${esc(p.thumbUrl)}" placeholder="Custom Thumbnail Image URL (Optional)" />
+        </div>
+        <div class="adm-grid-2">
+          <input class="adm-input p-soft" value="${esc(p.software)}" placeholder="Software Used" />
+          <input class="adm-input p-specs" value="${esc(p.specs)}" placeholder="Export Specs (4K 60FPS)" />
+        </div>
+        <textarea class="adm-input p-desc" rows="2" placeholder="Short description">${esc(p.desc)}</textarea>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("addProjectBtn").addEventListener("click", () => {
+    collectAdminProjects();
+    draft.projects.unshift({
+      id: "p" + Date.now(), category: "reels", tag: "NEW EDIT", title: "New Video Project",
+      duration: "00:35", metaLeft: "4K Edit", metaRight: "Premiere Pro",
+      software: "Premiere Pro + AE", specs: "4K 60FPS", turnaround: "24 Hours",
+      grad: "grad-1", thumbUrl: "", videoUrl: "", desc: "Short description of this edit..."
+    });
+    renderAdminProjects();
+  });
+
+  document.getElementById("admProjectsList").addEventListener("click", (e) => {
+    const del = e.target.closest(".del-proj");
+    if (!del) return;
+    collectAdminProjects();
+    draft.projects.splice(Number(del.dataset.i), 1);
+    renderAdminProjects();
+  });
+
+  function collectAdminProjects() {
+    const cards = document.querySelectorAll("#admProjectsList .adm-item-card");
+    if (!cards.length) return;
+    draft.projects = Array.from(cards).map((c, idx) => ({
+      ...(draft.projects[idx] || {}),
+      title: c.querySelector(".p-title").value.trim(),
+      category: c.querySelector(".p-cat").value,
+      tag: c.querySelector(".p-tag").value.trim() || "EDIT",
+      duration: c.querySelector(".p-dur").value.trim() || "00:30",
+      grad: c.querySelector(".p-grad").value,
+      videoUrl: c.querySelector(".p-video").value.trim(),
+      thumbUrl: c.querySelector(".p-thumb").value.trim(),
+      software: c.querySelector(".p-soft").value.trim() || "Premiere Pro",
+      specs: c.querySelector(".p-specs").value.trim() || "4K 60FPS",
+      metaLeft: c.querySelector(".p-specs").value.split("•")[0]?.trim() || "4K",
+      metaRight: c.querySelector(".p-soft").value.split("+")[0]?.trim() || "Pro Edit",
+      turnaround: draft.projects[idx]?.turnaround || "24-48 Hours",
+      desc: c.querySelector(".p-desc").value.trim()
+    }));
+  }
+
+  // Render Admin Pricing Editor
+  function renderAdminPricing() {
+    const box = document.getElementById("admPricingList");
+    box.innerHTML = draft.pricing.map((pl, i) => `
+      <div class="adm-item-card">
+        <div class="adm-item-head">
+          <strong>Plan #${i + 1}</strong>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <label style="font-size:0.78rem;display:flex;gap:5px;align-items:center;">
+              <input type="checkbox" class="pl-feat" ${pl.featured ? "checked" : ""} /> Popular
+            </label>
+            <button type="button" class="icon-btn danger-btn del-plan" data-i="${i}">Delete</button>
+          </div>
+        </div>
+        <div class="adm-grid-3">
+          <input class="adm-input pl-tag" value="${esc(pl.tag)}" placeholder="Tag (STARTER)" />
+          <input class="adm-input pl-name" value="${esc(pl.name)}" placeholder="Plan Name" />
+          <input class="adm-input pl-price" value="${esc(pl.price)}" placeholder="₹499" />
+        </div>
+        <div class="adm-grid-2">
+          <input class="adm-input pl-unit" value="${esc(pl.unit)}" placeholder="/ video" />
+          <input class="adm-input pl-desc" value="${esc(pl.desc)}" placeholder="Short subtitle" />
+        </div>
+        <textarea class="adm-input pl-list" rows="3" placeholder="One feature per line">${esc((pl.features || []).join("\n"))}</textarea>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("addPlanBtn").addEventListener("click", () => {
+    collectAdminPricing();
+    draft.pricing.push({
+      id: "pl" + Date.now(), tag: "CUSTOM", name: "New Package", price: "₹999", unit: "/ video",
+      desc: "Custom editing package", featured: false, features: ["4K Export", "Fast Delivery"]
+    });
+    renderAdminPricing();
+  });
+
+  document.getElementById("admPricingList").addEventListener("click", (e) => {
+    const del = e.target.closest(".del-plan");
+    if (!del) return;
+    collectAdminPricing();
+    draft.pricing.splice(Number(del.dataset.i), 1);
+    renderAdminPricing();
+  });
+
+  function collectAdminPricing() {
+    const cards = document.querySelectorAll("#admPricingList .adm-item-card");
+    if (!cards.length) return;
+    draft.pricing = Array.from(cards).map((c, idx) => ({
+      ...(draft.pricing[idx] || {}),
+      featured: c.querySelector(".pl-feat").checked,
+      tag: c.querySelector(".pl-tag").value.trim(),
+      name: c.querySelector(".pl-name").value.trim(),
+      price: c.querySelector(".pl-price").value.trim(),
+      unit: c.querySelector(".pl-unit").value.trim(),
+      desc: c.querySelector(".pl-desc").value.trim(),
+      features: c.querySelector(".pl-list").value.split("\n").map((s) => s.trim()).filter(Boolean)
+    }));
+  }
+
+  // Render Admin Reviews Editor
+  function renderAdminReviews() {
+    const box = document.getElementById("admReviewsList");
+    box.innerHTML = draft.reviews.map((r, i) => `
+      <div class="adm-item-card">
+        <div class="adm-item-head">
+          <strong>Review #${i + 1}</strong>
+          <button type="button" class="icon-btn danger-btn del-rev" data-i="${i}">Delete</button>
+        </div>
+        <div class="adm-grid-2">
+          <input class="adm-input r-author" value="${esc(r.author)}" placeholder="Client Name" />
+          <input class="adm-input r-role" value="${esc(r.role)}" placeholder="YouTuber / Brand" />
+        </div>
+        <textarea class="adm-input r-text" rows="2" placeholder="Client review...">${esc(r.text)}</textarea>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("addReviewBtn").addEventListener("click", () => {
+    collectAdminReviews();
+    draft.reviews.push({ id: "r" + Date.now(), stars: 5, author: "Client Name", role: "Creator", text: "Amazing editing quality!" });
+    renderAdminReviews();
+  });
+
+  document.getElementById("admReviewsList").addEventListener("click", (e) => {
+    const del = e.target.closest(".del-rev");
+    if (!del) return;
+    collectAdminReviews();
+    draft.reviews.splice(Number(del.dataset.i), 1);
+    renderAdminReviews();
+  });
+
+  function collectAdminReviews() {
+    const cards = document.querySelectorAll("#admReviewsList .adm-item-card");
+    if (!cards.length) return;
+    draft.reviews = Array.from(cards).map((c) => ({
+      id: "r" + Math.random().toString(36).slice(2, 7),
+      stars: 5,
+      author: c.querySelector(".r-author").value.trim(),
+      role: c.querySelector(".r-role").value.trim(),
+      text: c.querySelector(".r-text").value.trim()
+    }));
+  }
+
+  // Collect All Fields & Save (Local + Live Firebase Cloud)
+  document.getElementById("adminPublishBtn").addEventListener("click", async () => {
+    collectAdminProjects();
+    collectAdminPricing();
+    collectAdminReviews();
+
+    draft.statusPreset = document.getElementById("admStatusPreset").value;
+    draft.statusText = document.getElementById("admStatusText").value.trim();
+    draft.sections.pricing = document.getElementById("togPricing").checked;
+    draft.sections.colorLab = document.getElementById("togColorLab").checked;
+    draft.sections.reviews = document.getElementById("togReviews").checked;
+    draft.sections.floatingWa = document.getElementById("togFloatingWa").checked;
+    draft.pin = document.getElementById("admPin").value.trim() || "2026";
+
+    draft.profile.name = document.getElementById("admName").value.trim() || "DEVAA";
+    draft.profile.phone = document.getElementById("admPhone").value.trim() || "9201427551";
+    draft.profile.email = document.getElementById("admEmail").value.trim();
+    draft.profile.showreelUrl = document.getElementById("admShowreel").value.trim();
+    draft.profile.instagram = document.getElementById("admInsta").value.trim();
+    draft.profile.youtube = document.getElementById("admYt").value.trim();
+    draft.profile.headline = document.getElementById("admHeadline").value.trim();
+    draft.profile.highlight = document.getElementById("admHighlight").value.trim();
+    draft.profile.bio = document.getElementById("admBio").value.trim();
+    draft.profile.stats = [
+      { num: document.getElementById("admS1Num").value.trim(), label: document.getElementById("admS1Lbl").value.trim() },
+      { num: document.getElementById("admS2Num").value.trim(), label: document.getElementById("admS2Lbl").value.trim() },
+      { num: document.getElementById("admS3Num").value.trim(), label: document.getElementById("admS3Lbl").value.trim() }
+    ];
+
+    const typedCloud = document.getElementById("admFirebaseUrl").value.trim().replace(/\/+$/, "");
+    if (typedCloud) localStorage.setItem(CLOUD_URL_KEY, typedCloud);
+
+    state = structuredClone(draft);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderSite();
+
+    const cloudBase = DEFAULT_FIREBASE_URL.trim().replace(/\/+$/, "") || typedCloud;
+    if (cloudBase) {
+      try {
+        showToast("Publishing live to cloud...");
+        const res = await fetch(`${cloudBase}/devaaPortfolio.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        showToast("Published LIVE for all visitors!");
+      } catch (err) {
+        showToast("Saved locally! Check Firebase DB rules/URL.");
+      }
+    } else {
+      showToast("Saved & updated live (Local Mode)!");
+    }
+    closeAdminStudio();
+  });
+
+  // Backup Export / Import / Reset
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "devaa-portfolio-backup.json";
+    a.click();
+    showToast("Backup JSON downloaded.");
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        draft = mergeWithDefaults(JSON.parse(reader.result));
+        populateAdminUI();
+        showToast("Backup loaded! Click Save & Publish Live.");
+      } catch (_) { showToast("Invalid JSON file."); }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+    if (!confirm("Reset all portfolio content to defaults?")) return;
+    draft = structuredClone(DEFAULT_DATA);
+    populateAdminUI();
+    showToast("Defaults restored. Click Save & Publish Live.");
+  });
+
+  // Boot
+  loadSiteData();
+});
