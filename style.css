@@ -741,3 +741,19 @@ img { max-width: 100%; display: block; }
 /* AI_AUTO_DISCOVERY_V3 */
 .model-select-row{display:flex;gap:8px;align-items:center;}
 .model-select-row select{flex:1;min-width:0;}
+/* FIREBASE_AUTH_LOCK_V1 */
+.fb-auth-box { text-align: left; }
+.fb-auth-box h3, .fb-auth-box .eyebrow, .fb-auth-box .muted-sm { text-align: center; display: block; }
+.fb-auth-inp {
+  width: 100%; padding: 12px 13px; border-radius: 11px;
+  border: 1px solid var(--border); background: #07080d; color: #fff;
+  font-size: 0.92rem; margin-bottom: 10px; outline: none; letter-spacing: normal !important; text-align: left !important;
+}
+.fb-auth-inp:focus { border-color: var(--accent); }
+.fb-auth-err { color: #fca5a5; font-size: 0.8rem; min-height: 18px; margin-bottom: 10px; text-align: center; }
+.fb-user-pill {
+  font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.12); border: 1px solid var(--border-bright);
+  padding: 5px 9px; border-radius: 8px; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 680px) { .fb-user-pill { display: none; } }

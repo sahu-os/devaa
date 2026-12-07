@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=1207091606" />
 </head>
 <body>
   <div class="grain-overlay" aria-hidden="true"></div>
@@ -494,7 +494,7 @@
       <h3>Enter Owner PIN</h3>
       <p class="muted-sm">Only authorized owner can edit live site settings.</p>
       <form id="pinForm">
-        <input type="password" id="pinInput" inputmode="numeric" maxlength="10" placeholder="Enter PIN" autocomplete="off" required />
+        <input type="hidden" id="pinInput" />
         <button type="submit" class="btn btn-primary full-w">Unlock Studio</button>
       </form>
     </div>
@@ -694,7 +694,7 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=1207091606"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";

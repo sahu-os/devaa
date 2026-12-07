@@ -753,7 +753,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const pinInput = document.getElementById("pinInput");
   const adminOverlay = document.getElementById("adminOverlay");
 
-  const openPinGate = () => {
+  const openPinGate = () => { if (window.__devaaAuthGate) { window.__devaaAuthGate(); return; }
     pinInput.value = "";
     pinModal.classList.add("open");
     pinModal.setAttribute("aria-hidden", "false");
@@ -811,6 +811,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================================================================
   let draft = null;
 
+  window.__devaaOpenAdmin = openAdminStudio;
   function openAdminStudio() {
     draft = structuredClone(state);
     populateAdminUI();
@@ -1863,4 +1864,228 @@ document.addEventListener("DOMContentLoaded", () => {
       return fastStudioReply(messages);
     }
   };
+})();
+/* FIREBASE_AUTH_LOCK_V1 */
+(function () {
+  const FB_API_KEY = "AIzaSyC_c8IgxSZ7C4B6qEjqPScTBzfIkZco6pU";
+  const AUTH_STORE_KEY = "devaa_fb_owner_session_v1";
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(AUTH_STORE_KEY) || "null"); }
+    catch (_) { return null; }
+  }
+  function saveSession(s) {
+    localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(s));
+    syncAdminAuthUi();
+  }
+  function clearSession() {
+    localStorage.removeItem(AUTH_STORE_KEY);
+    syncAdminAuthUi();
+  }
+
+  async function refreshIdToken(refreshToken) {
+    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FB_API_KEY)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`
+    });
+    const data = await res.json();
+    if (!res.ok || !data.id_token) {
+      throw new Error(data?.error?.message || "Session expired");
+    }
+    const prev = getSession() || {};
+    const updated = {
+      email: prev.email || "",
+      uid: data.user_id || prev.uid || "",
+      idToken: data.id_token,
+      refreshToken: data.refresh_token || refreshToken,
+      exp: Date.now() + (Number(data.expires_in) || 3500) * 1000
+    };
+    saveSession(updated);
+    return updated.idToken;
+  }
+
+  async function getValidToken(forceRefresh) {
+    const s = getSession();
+    if (!s || !s.refreshToken) return null;
+    if (!forceRefresh && s.idToken && s.exp && Date.now() < s.exp - 60000) {
+      return s.idToken;
+    }
+    try {
+      return await refreshIdToken(s.refreshToken);
+    } catch (_) {
+      clearSession();
+      return null;
+    }
+  }
+
+  async function signInWithEmail(email, password) {
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FB_API_KEY)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.idToken) {
+      const code = data?.error?.message || "LOGIN_FAILED";
+      if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/i.test(code)) {
+        throw new Error("Email ya password galat hai.");
+      }
+      if (/TOO_MANY_ATTEMPTS/i.test(code)) {
+        throw new Error("Bahut zyada galat koshish — 2 min baad try karein.");
+      }
+      throw new Error("Login failed: " + code);
+    }
+    saveSession({
+      email: data.email || email,
+      uid: data.localId || "",
+      idToken: data.idToken,
+      refreshToken: data.refreshToken,
+      exp: Date.now() + (Number(data.expiresIn) || 3500) * 1000
+    });
+    return data;
+  }
+
+  function closeAuthModal() {
+    const old = document.getElementById("fbOwnerAuthModal");
+    if (old) old.remove();
+  }
+
+  function showAuthModal(noticeText) {
+    closeAuthModal();
+    const wrap = document.createElement("div");
+    wrap.id = "fbOwnerAuthModal";
+    wrap.className = "modal-backdrop open";
+    wrap.innerHTML =
+      '<div class="pin-box fb-auth-box">' +
+        '<button type="button" class="modal-close" id="fbAuthCloseBtn">&times;</button>' +
+        '<span class="eyebrow">SECURE OWNER ACCESS</span>' +
+        '<h3>Studio Login</h3>' +
+        '<p class="muted-sm">' + (noticeText || "Sirf 1 baar login karein — is device par auto-save rahega.") + '</p>' +
+        '<form id="fbAuthForm">' +
+          '<input type="email" id="fbAuthEmail" class="fb-auth-inp" placeholder="Admin Email" autocomplete="username" required />' +
+          '<input type="password" id="fbAuthPass" class="fb-auth-inp" placeholder="Password" autocomplete="current-password" required />' +
+          '<div class="fb-auth-err" id="fbAuthErr"></div>' +
+          '<button type="submit" class="btn btn-primary full-w" id="fbAuthSubmit">Unlock Control Panel</button>' +
+        '</form>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    const emailInp = document.getElementById("fbAuthEmail");
+    const passInp  = document.getElementById("fbAuthPass");
+    const errBox   = document.getElementById("fbAuthErr");
+    const subBtn   = document.getElementById("fbAuthSubmit");
+
+    document.getElementById("fbAuthCloseBtn").addEventListener("click", closeAuthModal);
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) closeAuthModal(); });
+    setTimeout(() => emailInp && emailInp.focus(), 100);
+
+    document.getElementById("fbAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.textContent = "";
+      subBtn.disabled = true;
+      subBtn.textContent = "Verifying...";
+      try {
+        await signInWithEmail(emailInp.value.trim(), passInp.value);
+        closeAuthModal();
+        if (typeof showToast === "function") showToast("Secure login active!");
+        if (typeof window.__devaaOpenAdmin === "function") window.__devaaOpenAdmin();
+      } catch (err) {
+        errBox.textContent = err.message || "Login failed";
+        subBtn.disabled = false;
+        subBtn.textContent = "Unlock Control Panel";
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAuthModal(); });
+
+  // 5-Tap Logo / Ctrl+Shift+E Gate: Auto-opens CMS if already logged in
+  window.__devaaAuthGate = async function () {
+    const token = await getValidToken(false);
+    if (token && typeof window.__devaaOpenAdmin === "function") {
+      window.__devaaOpenAdmin();
+      return;
+    }
+    showAuthModal();
+  };
+
+  // Automatically attach ?auth=<idToken> on Firebase RTDB PUT/PATCH/DELETE
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const method = ((init && init.method) || "GET").toUpperCase();
+    const isFbWrite = /firebaseio\.com\/.+\.json/i.test(url) && (method === "PUT" || method === "PATCH" || method === "DELETE");
+
+    if (!isFbWrite) return origFetch(input, init);
+
+    let token = await getValidToken(false);
+    if (!token) {
+      showAuthModal("Publish karne ke liye dubara login karein.");
+      throw new Error("Not authenticated");
+    }
+
+    const withAuth = (u, tk) => u + (u.includes("?") ? "&" : "?") + "auth=" + encodeURIComponent(tk);
+
+    let nextInit = init;
+    if (init && typeof init.body === "string") {
+      try {
+        const parsed = JSON.parse(init.body);
+        if (parsed && typeof parsed === "object" && "pin" in parsed) {
+          parsed.pin = "SECURED_BY_FIREBASE_AUTH";
+          nextInit = { ...init, body: JSON.stringify(parsed) };
+        }
+      } catch (_) {}
+    }
+
+    let res = await origFetch(withAuth(url, token), nextInit);
+    if (res.status === 401 || res.status === 403) {
+      token = await getValidToken(true);
+      if (token) res = await origFetch(withAuth(url, token), nextInit);
+    }
+    if (res.status === 401 || res.status === 403) {
+      if (typeof showToast === "function") showToast("Permission Denied! Check Firebase Rules UID ya dubara login karein.");
+    }
+    return res;
+  };
+
+  function syncAdminAuthUi() {
+    const s = getSession();
+    const badge = document.getElementById("fbAuthUserBadge");
+    const logoutBtn = document.getElementById("fbAdminLogoutBtn");
+    if (badge) badge.textContent = s && s.email ? s.email : "";
+    if (logoutBtn) logoutBtn.style.display = s ? "inline-flex" : "none";
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const actions = document.querySelector(".admin-top-actions");
+    if (actions && !document.getElementById("fbAdminLogoutBtn")) {
+      const userTag = document.createElement("span");
+      userTag.id = "fbAuthUserBadge";
+      userTag.className = "fb-user-pill";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "fbAdminLogoutBtn";
+      btn.className = "icon-btn danger-btn";
+      btn.textContent = "Logout";
+      btn.addEventListener("click", () => {
+        clearSession();
+        const closeBtn = document.getElementById("closeAdminBtn");
+        if (closeBtn) closeBtn.click();
+        if (typeof showToast === "function") showToast("Logged out!");
+      });
+
+      actions.insertBefore(userTag, actions.firstChild);
+      actions.appendChild(btn);
+    }
+
+    const admPin = document.getElementById("admPin");
+    if (admPin) {
+      admPin.style.display = "none";
+      const prev = admPin.previousElementSibling;
+      if (prev && /pin/i.test(prev.textContent || "")) prev.style.display = "none";
+    }
+    syncAdminAuthUi();
+  });
 })();
